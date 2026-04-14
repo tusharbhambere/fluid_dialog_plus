@@ -1,0 +1,46 @@
+{
+  "editor.inlayHints.enabled": "onUnlessPressed",
+  "editor.codeActionsOnSave": [
+    "source.organizeImports",
+    "source.fixAll.eslint",
+    "source.fixAll"
+  ],
+  "files.exclude": {
+    "**/.git": true,
+    "**/.svn": true,
+    "**/.hg": true,
+    "**/CVS": true,
+    "**/.DS_Store": true,
+    "**/Thumbs.db": true,
+    "**/*.freezed.dart": true,
+    "**/*.g.dart": true,
+    "**/.gitkeep": true
+  },
+  "hide-files.files": [],
+  "cSpell.words": [
+    "quiple",
+    "riverpod",
+    "screenutil"
+  ],
+  "editor.inlayHints.fontSize": 2,
+  "editor.semanticTokenColorCustomizations": {
+    "enabled": true
+  },
+  "editor.lineHeight": 1.8,
+  "editor.renderLineHighlight": "gutter",
+  "dart.analysisExcludedFolders": [
+    "build",
+    ".dart_tool",
+    "lib/generated"
+  ],
+  "dart.allowAnalytics": false,
+  "dart.previewFlutterUiGuides": false,
+  "gitdoc.enabled": false,
+
+  // Add this ↓↓↓
+  "dart.analysisServer.additionalArgs": ["--experimental-add-const"],
+
+  // "dart.flutterSdkPath": ".fvm/versions/beta"
+    "dart.flutterSdkPath": "/Users/tusharbhambere/.puro/envs/beta/flutter",
+    "dart.sdkPath": "/Users/tusharbhambere/.puro/envs/beta/flutter/bin/cache/dart-sdk"
+}
