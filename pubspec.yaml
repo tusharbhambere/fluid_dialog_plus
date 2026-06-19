@@ -16,7 +16,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^5.0.0+1
+  very_good_analysis: ">=5.0.0+1 <11.0.0"
 
 screenshots:
   - description: "A cover image of the plugin"
