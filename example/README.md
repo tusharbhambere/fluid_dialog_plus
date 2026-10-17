@@ -1,16 +1,18 @@
-# example
+# fluid_dialog_plus example
 
-A new Flutter project.
+Demo app for [`fluid_dialog_plus`](https://pub.dev/packages/fluid_dialog_plus),
+built with the standalone [`material_ui`](https://pub.dev/packages/material_ui)
+package.
 
-## Getting Started
+Requires Flutter >=3.47 and Dart >=3.13.
 
-This project is a starting point for a Flutter application.
+```sh
+flutter pub get
+flutter create . --platforms=web,macos   # generate platform folders once
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- `lib/main.dart` sets up the app theme and a global `FluidDialogTheme`.
+- `lib/demo.dart` shows multi-page navigation, alignment changes,
+  `pushReplacement`, `popUntilRoot`, closing with a result, and
+  `showFluidDialog`.

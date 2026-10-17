@@ -1,6 +1,8 @@
+import 'dart:async';
+
 import 'package:fluid_dialog_plus/fluid_dialog_plus.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget buildTestApp({
   required FluidDialogPage rootPage,
@@ -12,15 +14,15 @@ Widget buildTestApp({
   double? maxWidth,
   double? maxHeight,
   FluidDialogPageChangedCallback? onPageChanged,
-  bool forceClipContent = false,
+  bool? forceClipContent,
 }) {
   return MaterialApp(
     home: Scaffold(
       body: Builder(
         builder: (context) => Center(
           child: ElevatedButton(
-            onPressed: () {
-              showDialog<void>(
+            onPressed: () async {
+              await showDialog<void>(
                 context: context,
                 builder: (context) => FluidDialog(
                   rootPage: rootPage,
@@ -96,9 +98,7 @@ void main() {
     late DialogNavigator navigator;
 
     setUp(() {
-      final rootPage = FluidDialogPage(
-        builder: (_) => const Text('Root'),
-      );
+      final rootPage = FluidDialogPage(builder: (_) => const Text('Root'));
       pages = ValueNotifier(List.unmodifiable([rootPage]));
     });
 
@@ -118,9 +118,7 @@ void main() {
         ),
       );
 
-      navigator.push(
-        FluidDialogPage(builder: (_) => const Text('Page 2')),
-      );
+      navigator.push(FluidDialogPage(builder: (_) => const Text('Page 2')));
       expect(navigator.pageCount, 2);
     });
 
@@ -151,9 +149,7 @@ void main() {
         ),
       );
 
-      navigator.push(
-        FluidDialogPage(builder: (_) => const Text('Page 2')),
-      );
+      navigator.push(FluidDialogPage(builder: (_) => const Text('Page 2')));
       expect(navigator.canPop, isTrue);
     });
 
@@ -169,9 +165,7 @@ void main() {
         ),
       );
 
-      navigator.push(
-        FluidDialogPage(builder: (_) => const Text('Page 2')),
-      );
+      navigator.push(FluidDialogPage(builder: (_) => const Text('Page 2')));
       expect(navigator.pageCount, 2);
 
       navigator.pop<void>();
@@ -207,11 +201,10 @@ void main() {
         ),
       );
 
-      navigator.push(
-        FluidDialogPage(builder: (_) => const Text('Page 2')),
+      navigator.push(FluidDialogPage(builder: (_) => const Text('Page 2')));
+      final replacement = FluidDialogPage(
+        builder: (_) => const Text('Replaced'),
       );
-      final replacement =
-          FluidDialogPage(builder: (_) => const Text('Replaced'));
       navigator.pushReplacement(replacement);
 
       expect(navigator.pageCount, 2);
@@ -231,12 +224,8 @@ void main() {
       );
 
       navigator
-        ..push(
-          FluidDialogPage(builder: (_) => const Text('Page 2')),
-        )
-        ..push(
-          FluidDialogPage(builder: (_) => const Text('Page 3')),
-        );
+        ..push(FluidDialogPage(builder: (_) => const Text('Page 2')))
+        ..push(FluidDialogPage(builder: (_) => const Text('Page 3')));
       expect(navigator.pageCount, 3);
 
       navigator.popUntilRoot();
@@ -256,17 +245,25 @@ void main() {
       );
 
       navigator
-        ..push(
-          FluidDialogPage(builder: (_) => const Text('Page 2')),
-        )
-        ..push(
-          FluidDialogPage(builder: (_) => const Text('Page 3')),
-        );
+        ..push(FluidDialogPage(builder: (_) => const Text('Page 2')))
+        ..push(FluidDialogPage(builder: (_) => const Text('Page 3')));
 
+      final root = pages.value.first;
       final newPage = FluidDialogPage(builder: (_) => const Text('New'));
-      navigator.pushAndRemoveUntil(newPage, (page) => true);
 
+      // Predicate matching the top page keeps the whole stack.
+      navigator.pushAndRemoveUntil(newPage, (page) => true);
+      expect(navigator.pageCount, 4);
+      expect(navigator.currentPage, newPage);
+
+      // Predicate matching only the root removes everything above it.
+      navigator.pushAndRemoveUntil(newPage, (page) => page == root);
       expect(navigator.pageCount, 2);
+      expect(pages.value.first, root);
+
+      // Predicate never matching replaces the whole stack.
+      navigator.pushAndRemoveUntil(newPage, (page) => false);
+      expect(navigator.pageCount, 1);
       expect(navigator.currentPage, newPage);
     });
 
@@ -304,16 +301,13 @@ void main() {
         List.unmodifiable([]),
       );
       // We need a context, so use a dummy one
-      expect(
-        () {
-          // This will fail because pages is empty
-          DialogNavigator(
-            pages: emptyPages,
-            context: _DummyBuildContext(),
-          ).getCurrentWidget();
-        },
-        throwsA(isA<StateError>()),
-      );
+      expect(() {
+        // This will fail because pages is empty
+        DialogNavigator(
+          pages: emptyPages,
+          context: _DummyBuildContext(),
+        ).getCurrentWidget();
+      }, throwsA(isA<StateError>()));
       emptyPages.dispose();
     });
   });
@@ -322,9 +316,7 @@ void main() {
     testWidgets('renders root page content', (tester) async {
       await tester.pumpWidget(
         buildTestApp(
-          rootPage: FluidDialogPage(
-            builder: (context) => const Text('Hello'),
-          ),
+          rootPage: FluidDialogPage(builder: (context) => const Text('Hello')),
         ),
       );
 
@@ -337,11 +329,8 @@ void main() {
         buildTestApp(
           rootPage: FluidDialogPage(
             builder: (context) => TextButton(
-              onPressed: () => DialogNavigator.of(context).push(
-                FluidDialogPage(
-                  builder: (_) => const Text('Page 2'),
-                ),
-              ),
+              onPressed: () => DialogNavigator.of(context)
+                  .push(FluidDialogPage(builder: (_) => const Text('Page 2'))),
               child: const Text('Next'),
             ),
           ),
@@ -518,13 +507,12 @@ void main() {
         buildTestApp(
           rootPage: FluidDialogPage(
             builder: (context) => TextButton(
-              onPressed: () => DialogNavigator.of(context).push(
-                FluidDialogPage(builder: (_) => const Text('Page 2')),
-              ),
+              onPressed: () => DialogNavigator.of(context)
+                  .push(FluidDialogPage(builder: (_) => const Text('Page 2'))),
               child: const Text('Next'),
             ),
           ),
-          onPageChanged: (_, __) => callCount++,
+          onPageChanged: (_, _) => callCount++,
         ),
       );
 
@@ -547,10 +535,7 @@ void main() {
 
       await openDialog(tester);
 
-      expect(
-        find.bySemanticsLabel('Test dialog page'),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel('Test dialog page'), findsOneWidget);
     });
 
     testWidgets('pushReplacement works in widget', (tester) async {
@@ -586,9 +571,7 @@ void main() {
 
   group('FluidDialogTheme', () {
     test('copyWith preserves unset values', () {
-      const theme = FluidDialogTheme(
-        sizeDuration: Duration(milliseconds: 500),
-      );
+      const theme = FluidDialogTheme(sizeDuration: Duration(milliseconds: 500));
       final copied = theme.copyWith(
         alignmentDuration: const Duration(milliseconds: 300),
       );
@@ -598,9 +581,7 @@ void main() {
     });
 
     test('lerp returns this when other is null', () {
-      const theme = FluidDialogTheme(
-        sizeDuration: Duration(milliseconds: 500),
-      );
+      const theme = FluidDialogTheme(sizeDuration: Duration(milliseconds: 500));
       final result = theme.lerp(null, 0.5);
       expect(result.sizeDuration, const Duration(milliseconds: 500));
     });
@@ -690,10 +671,12 @@ void main() {
             body: Builder(
               builder: (context) => ElevatedButton(
                 onPressed: () {
-                  showFluidDialog<void>(
-                    context: context,
-                    rootPage: FluidDialogPage(
-                      builder: (_) => const Text('Dialog Content'),
+                  unawaited(
+                    showFluidDialog<void>(
+                      context: context,
+                      rootPage: FluidDialogPage(
+                        builder: (_) => const Text('Dialog Content'),
+                      ),
                     ),
                   );
                 },
@@ -714,7 +697,371 @@ void main() {
       expect(find.text('Dialog Content'), findsNothing);
     });
   });
+
+  group('regressions', () {
+    Widget host(Widget Function(BuildContext) dialog, {bool reduce = false}) {
+      return MaterialApp(
+        // Above the navigator, so the dialog route sees it as well.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: reduce),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Center(
+              child: ElevatedButton(
+                onPressed: () =>
+                    showDialog<Object?>(context: context, builder: dialog),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('pushReplacement resets page state', (tester) async {
+      await tester.pumpWidget(
+        host(
+          (_) => FluidDialog(
+            rootPage: FluidDialogPage(
+              builder: (context) => _Counter(
+                onNext: () => DialogNavigator.of(context).pushReplacement(
+                  FluidDialogPage(builder: (_) => const _Counter()),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await openDialog(tester);
+      await tester.tap(find.text('count 0'));
+      await tester.pump();
+      expect(find.text('count 1'), findsOneWidget);
+
+      await tester.tap(find.text('next'));
+      await tester.pumpAndSettle();
+      expect(find.text('count 0'), findsOneWidget);
+      expect(find.text('count 1'), findsNothing);
+    });
+
+    testWidgets('double close only pops the dialog', (tester) async {
+      await tester.pumpWidget(
+        host(
+          (_) => FluidDialog(
+            rootPage: FluidDialogPage(
+              builder: (context) => TextButton(
+                onPressed: () {
+                  DialogNavigator.of(context)
+                    ..close<void>()
+                    ..close<void>();
+                },
+                child: const Text('Close twice'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await openDialog(tester);
+      await tester.tap(find.text('Close twice'));
+      await tester.pumpAndSettle();
+      expect(find.text('Close twice'), findsNothing);
+      expect(find.text('Open'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('navigation after dialog is gone is a no-op', (tester) async {
+      late DialogNavigator nav;
+      await tester.pumpWidget(
+        host(
+          (_) => FluidDialog(
+            rootPage: FluidDialogPage(
+              builder: (context) {
+                nav = DialogNavigator.of(context);
+                return const Text('Root');
+              },
+            ),
+          ),
+        ),
+      );
+      await openDialog(tester);
+      nav.close<void>();
+      await tester.pumpAndSettle();
+      expect(find.text('Root'), findsNothing);
+
+      nav
+        ..push(FluidDialogPage(builder: (_) => const Text('Late')))
+        ..pop<void>()
+        ..close<void>();
+      await tester.pumpAndSettle();
+      expect(nav.isActive, isFalse);
+      expect(find.text('Open'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('system back pops a page before closing', (tester) async {
+      await tester.pumpWidget(
+        host(
+          (_) => FluidDialog(
+            rootPage: FluidDialogPage(
+              builder: (context) => TextButton(
+                onPressed: () => DialogNavigator.of(
+                  context,
+                ).push(FluidDialogPage(builder: (_) => const Text('Second'))),
+                child: const Text('First'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await openDialog(tester);
+      await tester.tap(find.text('First'));
+      await tester.pumpAndSettle();
+      expect(find.text('Second'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('First'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('First'), findsNothing);
+    });
+
+    testWidgets('pages rebuild with current canPop', (tester) async {
+      await tester.pumpWidget(
+        host(
+          (_) => FluidDialog(
+            rootPage: FluidDialogPage(builder: (_) => const _CanPopLabel()),
+          ),
+        ),
+      );
+      await openDialog(tester);
+      expect(find.text('canPop false'), findsOneWidget);
+
+      DialogNavigator.of(tester.element(find.byType(_CanPopLabel)))
+        ..pushReplacement(FluidDialogPage(builder: (_) => const _CanPopLabel()))
+        ..push(FluidDialogPage(builder: (_) => const _CanPopLabel()));
+      await tester.pumpAndSettle();
+      expect(find.text('canPop true'), findsOneWidget);
+    });
+
+    testWidgets('outgoing page ignores taps during transition', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        host(
+          (_) => FluidDialog(
+            transitionDuration: const Duration(seconds: 1),
+            reverseTransitionDuration: const Duration(seconds: 1),
+            rootPage: FluidDialogPage(
+              builder: (context) => TextButton(
+                onPressed: () {
+                  taps++;
+                  DialogNavigator.of(context).push(
+                    FluidDialogPage(builder: (_) => const SizedBox.shrink()),
+                  );
+                },
+                child: const Text('Next'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await openDialog(tester);
+      await tester.tap(find.text('Next'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Next'), findsOneWidget);
+      await tester.tap(find.text('Next'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(taps, 1);
+    });
+
+    testWidgets('onPageChanged follows widget updates', (tester) async {
+      final calls = <String>[];
+      final which = ValueNotifier<String>('a');
+      addTearDown(which.dispose);
+      await tester.pumpWidget(
+        host(
+          (_) => ValueListenableBuilder<String>(
+            valueListenable: which,
+            builder: (_, value, _) => FluidDialog(
+              onPageChanged: (_, _) => calls.add(value),
+              rootPage: FluidDialogPage(
+                builder: (context) => TextButton(
+                  onPressed: () => DialogNavigator.of(
+                    context,
+                  ).push(FluidDialogPage(builder: (_) => const Text('Next'))),
+                  child: const Text('Push'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await openDialog(tester);
+      which.value = 'b';
+      await tester.pump();
+      await tester.tap(find.text('Push'));
+      await tester.pumpAndSettle();
+      expect(calls, ['b']);
+    });
+
+    testWidgets('ink widgets render inside a decorated page', (tester) async {
+      await tester.pumpWidget(
+        host(
+          (_) => FluidDialog(
+            defaultDecoration: const BoxDecoration(color: Colors.white),
+            rootPage: FluidDialogPage(
+              builder: (_) => SizedBox(
+                width: 200,
+                child: ListTile(title: const Text('Tile'), onTap: () {}),
+              ),
+            ),
+          ),
+        ),
+      );
+      await openDialog(tester);
+      await tester.tap(find.text('Tile'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('reduced motion disables dialog animations', (tester) async {
+      await tester.pumpWidget(
+        host(
+          (_) => FluidDialog(
+            rootPage: FluidDialogPage(builder: (_) => const Text('Root')),
+          ),
+          reduce: true,
+        ),
+      );
+      await openDialog(tester);
+      final size = tester.widget<AnimatedSize>(find.byType(AnimatedSize));
+      final align = tester.widget<AnimatedAlign>(find.byType(AnimatedAlign));
+      final switcher = tester.widget<AnimatedSwitcher>(
+        find.byType(AnimatedSwitcher),
+      );
+      expect(size.duration, Duration.zero);
+      expect(align.duration, Duration.zero);
+      expect(switcher.duration, Duration.zero);
+    });
+
+    testWidgets('semantic label names the route and is announced', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(
+          (_) => FluidDialog(
+            rootPage: FluidDialogPage(
+              semanticLabel: 'Root page',
+              builder: (context) => TextButton(
+                onPressed: () => DialogNavigator.of(context).push(
+                  FluidDialogPage(
+                    semanticLabel: 'Second page',
+                    builder: (_) => const Text('Second'),
+                  ),
+                ),
+                child: const Text('Go'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await openDialog(tester);
+      expect(tester.getSemantics(find.text('Go')), isNotNull);
+      expect(find.bySemanticsLabel('Root page'), findsOneWidget);
+      await tester.tap(find.text('Go'));
+      await tester.pumpAndSettle();
+      final announcements = tester.takeAnnouncements();
+      expect(announcements.map((a) => a.message), contains('Second page'));
+      handle.dispose();
+    });
+
+    testWidgets('theme supplies maxWidth and forceClipContent', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            extensions: const [
+              FluidDialogTheme(maxWidth: 150, forceClipContent: true),
+            ],
+          ),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => unawaited(
+                  showFluidDialog<void>(
+                    context: context,
+                    rootPage: FluidDialogPage(
+                      builder: (_) => const SizedBox(width: 400, height: 50),
+                    ),
+                  ),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await openDialog(tester);
+      expect(tester.getSize(find.byType(AnimatedContainer)).width, 150);
+      final container = tester.widget<AnimatedContainer>(
+        find.byType(AnimatedContainer),
+      );
+      expect(container.clipBehavior, Clip.antiAlias);
+    });
+
+    test('FluidDialogTheme equality and lerp', () {
+      const a = FluidDialogTheme(maxWidth: 100, sizeDuration: Duration.zero);
+      const b = FluidDialogTheme(maxWidth: 100, sizeDuration: Duration.zero);
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+      expect(a.copyWith(maxWidth: 200), isNot(a));
+
+      const c = FluidDialogTheme(maxWidth: 300);
+      expect(a.lerp(c, 0.5).maxWidth, 200);
+      expect(const FluidDialogTheme().lerp(c, 0.25).maxWidth, isNull);
+      expect(const FluidDialogTheme().lerp(c, 0.75).maxWidth, 300);
+    });
+  });
+}
+
+class _Counter extends StatefulWidget {
+  const new({this.onNext});
+
+  final VoidCallback? onNext;
+
+  @override
+  State<_Counter> createState() => _CounterState();
+}
+
+class _CounterState extends State<_Counter> {
+  int _count = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextButton(
+          onPressed: () => setState(() => _count++),
+          child: Text('count $_count'),
+        ),
+        if (widget.onNext != null)
+          TextButton(onPressed: widget.onNext, child: const Text('next')),
+      ],
+    );
+  }
+}
+
+class _CanPopLabel extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text('canPop ${DialogNavigator.of(context).canPop}');
+  }
 }
 
 /// Minimal BuildContext for unit tests that don't need real widget tree.
-class _DummyBuildContext extends Fake implements BuildContext {}
+class _DummyBuildContext extends Fake implements BuildContext;

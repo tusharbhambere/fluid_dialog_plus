@@ -1,12 +1,15 @@
 import 'package:fluid_dialog_plus/src/dialog.dart';
 import 'package:fluid_dialog_plus/src/navigator.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template show_fluid_dialog}
 /// Shows a [FluidDialog] using Flutter's [showDialog].
 ///
 /// This is a convenience function that wraps [showDialog] with
 /// all common configuration options.
+///
+/// [barrierColor] defaults to the ambient `DialogThemeData.barrierColor`,
+/// falling back to `Colors.black54`.
 ///
 /// Returns a `Future<T?>` that resolves when the dialog is closed,
 /// with the optional result passed to [DialogNavigator.close].
@@ -41,22 +44,32 @@ Future<T?> showFluidDialog<T>({
   double? maxWidth,
   double? maxHeight,
   FluidDialogPageChangedCallback? onPageChanged,
-  bool forceClipContent = false,
+  bool? forceClipContent,
   bool barrierDismissible = true,
-  Color barrierColor = Colors.black54,
+  Color? barrierColor,
   String? barrierLabel,
+  bool useSafeArea = true,
+  bool fullscreenDialog = false,
   bool useRootNavigator = true,
   RouteSettings? routeSettings,
   Offset? anchorPoint,
+  TraversalEdgeBehavior? traversalEdgeBehavior,
+  bool? requestFocus,
+  AnimationStyle? animationStyle,
 }) {
   return showDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
     barrierColor: barrierColor,
     barrierLabel: barrierLabel,
+    useSafeArea: useSafeArea,
+    fullscreenDialog: fullscreenDialog,
     useRootNavigator: useRootNavigator,
     routeSettings: routeSettings,
     anchorPoint: anchorPoint,
+    traversalEdgeBehavior: traversalEdgeBehavior,
+    requestFocus: requestFocus,
+    animationStyle: animationStyle,
     builder: (context) => FluidDialog(
       rootPage: rootPage,
       edgePadding: edgePadding,

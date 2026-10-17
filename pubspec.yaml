@@ -1,22 +1,23 @@
 name: fluid_dialog_plus
-description: A dialog that can switch between multiple contents and animates size and alignment dynamically. Supports multi-page navigation, per-page transitions, theming, accessibility, and back button handling.
-version: 1.0.0
+description: A Material dialog that switches between pages and animates its size and alignment. Multi-page navigation, per-page transitions, theming and accessibility.
+version: 2.0.0
 homepage: https://github.com/tusharbhambere/fluid_dialog_plus
 repository: https://github.com/tusharbhambere/fluid_dialog_plus
 issue_tracker: https://github.com/tusharbhambere/fluid_dialog_plus/issues
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
-  flutter: ">=3.10.0"
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.7.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^5.0.0+1
+  very_good_analysis: ^11.0.0
 
 screenshots:
   - description: "A cover image of the plugin"
@@ -28,6 +29,7 @@ topics:
   - dialog
   - animation
   - widgets
+  - material
 
 platforms:
   android:

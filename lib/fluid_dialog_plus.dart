@@ -6,9 +6,12 @@
 /// - [FluidDialogPage] for creating pages.
 /// - [FluidDialogTheme] for global theming.
 /// - [showFluidDialog] for a convenience function to show a dialog.
-// ignore_for_file: comment_references
+///
+/// @docImport 'src/show_fluid_dialog.dart';
+library;
 
-library fluid_dialog_plus;
+import 'package:fluid_dialog_plus/fluid_dialog_plus.dart'
+    show DialogNavigator, FluidDialog, FluidDialogPage, FluidDialogTheme;
 
 export 'src/dialog.dart';
 export 'src/fluid_dialog_theme.dart';
